@@ -27,7 +27,7 @@ const KEYS = {
   history: '@ciba/historial-v1',
   downloads: '@ciba/descargas-v1'
 };
-const APP_VERSION = '0.5.0';
+const APP_VERSION = '0.6.0';
 const SECTIONS: Section[] = [
   { id: 'C', name: 'CRIANZA', subtitle: 'Vínculos que acompañan', description: 'Competencias parentales, apego, lactancia, desarrollo y primeros pasos.', color: '#267A68', path: 'c/' },
   { id: 'I', name: 'INFORMÁTICA', subtitle: 'Conocimiento para navegar', description: 'Información sanitaria digital, herramientas y uso responsable de la tecnología.', color: '#B8754B', path: 'i/' },
@@ -235,7 +235,7 @@ export default function App() {
             }} style={styles.readerBack}><Text style={styles.readerBackText}>‹</Text></TouchableOpacity>
             <View style={styles.readerHeading}>
               <Text numberOfLines={1} style={styles.readerTitle}>{reader?.title || 'CIBA'}</Text>
-              <Text style={styles.readerSubtitle}>CIBA · CRECEMOS ACOMPAÑÁNDONOS</Text>
+              <Text style={styles.readerSubtitle}>CIBA · Crecemos acompañándonos</Text>
             </View>
             <TouchableOpacity accessibilityRole="button" onPress={closeReader} style={styles.readerClose}><Text style={styles.readerCloseText}>×</Text></TouchableOpacity>
           </View>
@@ -274,10 +274,13 @@ export default function App() {
       <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         {screen === 'inicio' && <>
           {!activeSection && <View style={styles.hero}>
-            <Text style={styles.kicker}>EDUCACIÓN PARENTAL · PRIMEROS MIL DÍAS</Text>
-            <Text style={styles.heroTitle}>Crecer en familia.{"\n"}Aprender acompañados.</Text>
+            <View pointerEvents="none" style={styles.heroOrbitOne} />
+            <View pointerEvents="none" style={styles.heroOrbitTwo} />
+            <View style={styles.heroEyebrow}><View style={styles.heroEyebrowLine}/><Text style={styles.kicker}>EDUCACIÓN PARENTAL · PRIMEROS MIL DÍAS</Text></View>
+            <Text style={styles.heroTitle}>Crecer en familia.{"\n"}Aprender <Text style={styles.heroTitleGold}>acompañados.</Text></Text>
             <Text style={styles.heroCopy}>Información comprensible y confiable para acompañar a niñas, niños y a quienes los cuidan.</Text>
-            <View style={styles.heroRule} /><Text style={styles.heroFoot}>DESDE LA CONCEPCIÓN HASTA LOS DOS AÑOS</Text>
+            <View style={styles.heroSeal}><Text style={styles.heroSealTop}>DESDE LA</Text><Text style={styles.heroSealMain}>CONCEPCIÓN</Text><View style={styles.heroSealLine}/><Text style={styles.heroSealMain}>HASTA LOS 2 AÑOS</Text><Text style={styles.heroSealBottom}>LOS PRIMEROS MIL DÍAS</Text></View>
+            <View style={styles.heroBottom}><View style={styles.heroRule}/><Text style={styles.heroFoot}>Crecemos acompañándonos</Text></View>
           </View>}
 
           {!activeSection && <View style={styles.quickGrid}>
@@ -325,14 +328,13 @@ export default function App() {
               {catalog && activeArea && !activeSubsection && areaSubsections.length === 0 && areaArticles.length === 0 && <Text style={styles.searchHint}>Esta sección todavía no tiene contenidos publicados.</Text>}
               {catalog && activeSubsection && subsectionArticles.length === 0 && <Text style={styles.searchHint}>Esta subsección todavía no tiene artículos publicados.</Text>}
             </> : <>
-              <View style={styles.contentHeading}><Text style={styles.sectionTitle}>Explora CIBA</Text><Text style={styles.muted}>{visibleSections.length} áreas</Text></View>
-              {visibleSections.map(section => <TouchableOpacity key={section.id} activeOpacity={0.88} style={styles.sectionCard} onPress={() => openSection(section)}>
-                <View style={[styles.cardAccent, { backgroundColor: section.color }]} /><View style={styles.cardBody}>
-                  <Text style={[styles.cardLetter, { color: section.color }]}>{section.id}</Text><Text style={styles.cardTitle}>{section.name}</Text>
-                  <Text style={styles.cardSubtitle}>{section.subtitle}</Text><Text style={styles.cardDescription}>{section.description}</Text>
-                  <Text style={[styles.cardLink, { color: section.color }]}>EXPLORAR CONTENIDOS  ›</Text>
-                </View>
+              <View style={styles.contentHeading}><View><Text style={styles.sectionEyebrow}>EL UNIVERSO CIBA</Text><Text style={styles.sectionTitle}>Cuatro formas de acompañar</Text></View><Text style={styles.areaCount}>{visibleSections.length} áreas</Text></View>
+              <View style={styles.columnsGrid}>
+              {visibleSections.map(section => <TouchableOpacity key={section.id} activeOpacity={0.9} style={[styles.columnCard,{backgroundColor:section.id==='C'?'#397653':section.id==='I'?'#287B9A':section.id==='B'?'#8C671F':'#A9443B'}]} onPress={() => openSection(section)}>
+                <View style={styles.columnTop}><Text style={styles.columnNumber}>COLUMNA 0{SECTIONS.findIndex(x=>x.id===section.id)+1}</Text><Text style={styles.columnLetter}>{section.id}</Text></View>
+                <View><Text style={styles.columnTitle}>{section.name}</Text><Text style={styles.columnSubtitle}>{section.subtitle}</Text><Text style={styles.columnDescription}>{section.description}</Text><Text style={styles.columnLink}>DESCUBRIR  ↗</Text></View>
               </TouchableOpacity>)}
+              </View>
             </>}
           </View>
 
@@ -393,7 +395,7 @@ export default function App() {
         </View>}
 
         <View style={styles.footer}>
-          <Text style={styles.footerBrand}>CIBA</Text><Text style={styles.footerText}>Crecemos acompañándonos.</Text>
+          <Text style={styles.footerBrand}>CIBA</Text><Text style={styles.footerText}>Crecemos acompañándonos</Text>
           <Text style={styles.footerSmall}>Plataforma digital cubana de educación parental en los primeros mil días de las infancias.</Text>
           <Text style={styles.footerSmall}>Aplicación Android · Versión {APP_VERSION}</Text>
           <Text style={styles.footerSmall}>Sin cuentas de usuario ni recopilación de datos personales. Tus favoritos, historial y descargas permanecen en este dispositivo.</Text>
@@ -411,31 +413,42 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F3F7F5' },
-  page: { paddingBottom: 20, backgroundColor: '#F3F7F5' },
+  safe: { flex: 1, backgroundColor: '#F5F0E5' },
+  page: { paddingBottom: 20, backgroundColor: '#F5F0E5' },
   topBar: { minHeight: 76, paddingHorizontal: 18, backgroundColor: '#173B3B', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   brandLogo: { width: 48, height: 48, borderRadius: 8, backgroundColor: '#F3F7F5' },
   brandName: { color: '#F3F7F5', fontSize: 22, fontWeight: '900', letterSpacing: 3 },
-  brandTag: { color: '#E5BC62', fontSize: 7, letterSpacing: 1.2, marginTop: 2 },
+  brandTag: { color: '#D9B878', fontSize: 8, letterSpacing: 0.6, marginTop: 3 },
   menuButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   menuIcon: { color: '#F3F7F5', fontSize: 26 },
   menuPanel: { backgroundColor: '#344C39', paddingHorizontal: 20, paddingVertical: 7 },
   menuItem: { minHeight: 45, justifyContent: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#6D8068' },
   menuItemText: { color: '#F3F7F5', fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
-  hero: { paddingHorizontal: 23, paddingTop: 37, paddingBottom: 31, backgroundColor: '#173B3B' },
-  kicker: { color: '#E5BC62', fontSize: 9, fontWeight: '800', letterSpacing: 1.5 },
+  hero: { position: 'relative', overflow: 'hidden', paddingHorizontal: 24, paddingTop: 48, paddingBottom: 29, minHeight: 470, backgroundColor: '#172B27' },
+  heroOrbitOne: { position:'absolute', width:310, height:310, borderRadius:155, borderWidth:1, borderColor:'rgba(217,184,120,0.22)', right:-155, top:15 },
+  heroOrbitTwo: { position:'absolute', width:235, height:235, borderRadius:118, borderWidth:1, borderColor:'rgba(217,184,120,0.12)', right:-112, top:53 },
+  heroEyebrow: { flexDirection:'row', alignItems:'center', gap:10 },
+  heroEyebrowLine: { width:27, height:1, backgroundColor:'#D9B878' },
+  heroTitleGold: { color:'#D9B878' },
+  heroSeal: { alignSelf:'flex-end', width:132, height:132, borderRadius:66, borderWidth:1, borderColor:'rgba(217,184,120,.72)', backgroundColor:'rgba(217,184,120,.12)', alignItems:'center', justifyContent:'center', marginTop:26, marginRight:8, transform:[{rotate:'5deg'}] },
+  heroSealTop: { color:'#D9B878', fontSize:7, fontWeight:'800', letterSpacing:1.2 },
+  heroSealMain: { color:'#F5F0E5', fontSize:9, fontWeight:'900', letterSpacing:.5, marginTop:4 },
+  heroSealLine: { width:40, height:1, backgroundColor:'#C97855', marginTop:5 },
+  heroSealBottom: { color:'#D9B878', fontSize:6, fontWeight:'800', letterSpacing:.7, marginTop:7 },
+  heroBottom: { marginTop:8, borderTopWidth:1, borderTopColor:'rgba(255,255,255,.16)', paddingTop:17 },
+  kicker: { color: '#D9B878', fontSize: 9, fontWeight: '800', letterSpacing: 1.5 },
   kickerDark: { color: '#B8754B', fontSize: 9, fontWeight: '900', letterSpacing: 1.4 },
-  heroTitle: { color: '#FFFFFF', fontFamily: 'Georgia', fontSize: 34, lineHeight: 41, marginTop: 18 },
-  heroCopy: { color: '#DCEAE5', fontSize: 13, lineHeight: 21, marginTop: 14 },
-  heroRule: { width: 52, height: 2, backgroundColor: '#B96F4F', marginTop: 22, marginBottom: 13 },
-  heroFoot: { color: '#E5BC62', fontSize: 8, fontWeight: '800', letterSpacing: 1.2 },
-  quickGrid: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4 },
-  quickCard: { flex: 1, minHeight: 75, backgroundColor: '#E5EFEB', borderRadius: 14, padding: 12, justifyContent: 'center' },
-  quickNumber: { color: '#173B3B', fontFamily: 'Georgia', fontSize: 24 },
-  quickLabel: { color: '#6B6C5C', fontSize: 7, fontWeight: '900', letterSpacing: 0.5, marginTop: 3 },
-  searchBlock: { paddingHorizontal: 19, paddingTop: 27, paddingBottom: 21, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#DCE7E3' },
-  sectionTitle: { color: '#173B3B', fontFamily: 'Georgia', fontSize: 24, fontWeight: '400' },
+  heroTitle: { color: '#FFFDF7', fontFamily: 'Georgia', fontSize: 37, lineHeight: 44, marginTop: 24, maxWidth: 350, letterSpacing:-0.8 },
+  heroCopy: { color: '#D7DED3', fontSize: 14, lineHeight: 23, marginTop: 17, maxWidth: 330 },
+  heroRule: { width: 48, height: 2, backgroundColor: '#C97855', marginBottom: 10 },
+  heroFoot: { color: '#D9B878', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  quickGrid: { flexDirection: 'row', gap: 9, paddingHorizontal: 15, paddingTop: 17, paddingBottom: 7, backgroundColor:'#F5F0E5' },
+  quickCard: { flex: 1, minHeight: 88, backgroundColor: '#FFFCF5', borderRadius: 16, borderWidth:1, borderColor:'#E4DDCF', padding: 13, justifyContent: 'center' },
+  quickNumber: { color: '#172B27', fontFamily: 'Georgia', fontSize: 27 },
+  quickLabel: { color: '#73776D', fontSize: 7, fontWeight: '900', letterSpacing: 0.5, marginTop: 5 },
+  searchBlock: { paddingHorizontal: 20, paddingTop: 31, paddingBottom: 24, backgroundColor: '#FFFCF5', borderBottomWidth: 1, borderBottomColor: '#E4DDCF' },
+  sectionTitle: { color: '#172B27', fontFamily: 'Georgia', fontSize: 26, fontWeight: '400' },
   sectionTitleSmall: { color: '#173B3B', fontFamily: 'Georgia', fontSize: 20, marginTop: 25, marginBottom: 8 },
   muted: { color: '#73776D', fontSize: 12, lineHeight: 18, marginTop: 5 },
   searchInput: { minHeight: 49, borderWidth: 1, borderColor: '#DDD4C3', borderRadius: 9, paddingHorizontal: 14, marginTop: 16, color: '#29332D', backgroundColor: '#FFFFFF', fontSize: 13 },
@@ -447,9 +460,9 @@ const styles = StyleSheet.create({
   searchResults: { marginTop: 19, gap: 9 },
   searchResultsTitle: { color: '#173B3B', fontFamily: 'Georgia', fontSize: 19, marginBottom: 2 },
   searchHint: { color: '#73776D', fontSize: 12, lineHeight: 18 },
-  content: { paddingHorizontal: 19, paddingTop: 28 },
+  content: { paddingHorizontal: 19, paddingTop: 32, paddingBottom:18, backgroundColor:'#F5F0E5' },
   contentScreen: { paddingHorizontal: 19, paddingTop: 29, paddingBottom: 25 },
-  contentHeading: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 15 },
+  contentHeading: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 19 },
   sectionCard: { flexDirection: 'row', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DCE7E3', borderRadius: 16, overflow: 'hidden', marginBottom: 12 },
   cardAccent: { width: 6 },
   cardBody: { flex: 1, padding: 16 },
@@ -458,6 +471,17 @@ const styles = StyleSheet.create({
   cardSubtitle: { color: '#B8754B', fontSize: 12, fontWeight: '700', marginTop: 6 },
   cardDescription: { color: '#586B67', fontSize: 12, lineHeight: 18, marginTop: 6 },
   cardLink: { fontSize: 9, fontWeight: '900', letterSpacing: 0.8, marginTop: 12 },
+  sectionEyebrow: { color:'#A9583E', fontSize:9, fontWeight:'900', letterSpacing:1.7, marginBottom:8 },
+  areaCount: { color:'#73776D', fontSize:10, fontWeight:'800', marginBottom:4 },
+  columnsGrid: { gap:13 },
+  columnCard: { minHeight:205, borderRadius:20, padding:20, justifyContent:'space-between', overflow:'hidden', shadowColor:'#29332D', shadowOpacity:0.08, shadowRadius:12, elevation:2 },
+  columnTop: { flexDirection:'row', alignItems:'flex-start', justifyContent:'space-between' },
+  columnNumber: { color:'rgba(255,255,255,.76)', fontSize:8, fontWeight:'900', letterSpacing:1.5 },
+  columnLetter: { color:'rgba(255,255,255,.22)', fontFamily:'Georgia', fontSize:58, lineHeight:62 },
+  columnTitle: { color:'#FFFDF7', fontFamily:'Georgia', fontSize:25, letterSpacing:.2 },
+  columnSubtitle: { color:'#F7E6C6', fontSize:12, fontWeight:'800', marginTop:5 },
+  columnDescription: { color:'rgba(255,255,255,.83)', fontSize:11, lineHeight:17, marginTop:8, maxWidth:290 },
+  columnLink: { color:'#FFF0CF', fontSize:9, fontWeight:'900', letterSpacing:1.1, marginTop:15 },
   articleCard: { padding: 14, borderWidth: 1, borderColor: '#DCE7E3', borderRadius: 10, backgroundColor: '#FFFFFF', marginTop: 10 },
   articleArea: { color: '#B8754B', fontSize: 9, fontWeight: '900', letterSpacing: 0.8 },
   articleTitle: { color: '#173B3B', fontFamily: 'Georgia', fontSize: 17, lineHeight: 23, marginTop: 5 },
