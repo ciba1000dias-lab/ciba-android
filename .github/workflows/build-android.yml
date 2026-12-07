@@ -38,11 +38,12 @@ jobs:
       - name: Download generated APK
         run: |
           mkdir -p dist
-          cd dist
           npx eas-cli@latest build:download --build-id "$EAS_BUILD_ID" --non-interactive
-          APK="$(find . -maxdepth 2 -type f -name '*.apk' -print -quit)"
+          APK="$(find /tmp/runner/eas-cli-nodejs/eas-build-run-cache -type f -name '*.apk' -print -quit)"
           test -n "$APK"
-          mv "$APK" CIBA-0.6.0.apk
+          cp "$APK" dist/CIBA-0.6.0.apk
+          test -s dist/CIBA-0.6.0.apk
+          ls -lh dist/CIBA-0.6.0.apk
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       - name: Publish APK artifact
