@@ -32,3 +32,16 @@ jobs:
         run: npx eas-cli@latest build --platform android --profile preview --non-interactive --wait
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      - name: Download generated APK
+        run: |
+          mkdir -p dist
+          npx eas-cli@latest build:download --platform android --latest --path dist/CIBA-0.6.0.apk
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CIBA-Android-0.6.0
+          path: dist/CIBA-0.6.0.apk
+          if-no-files-found: error
+          retention-days: 14
