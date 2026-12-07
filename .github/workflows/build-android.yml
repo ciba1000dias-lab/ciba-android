@@ -29,13 +29,20 @@ jobs:
       - name: Check native Android prebuild
         run: npx expo prebuild --platform android --no-install --clean
       - name: Build preview APK
-        run: npx eas-cli@latest build --platform android --profile preview --non-interactive --wait
+        run: |
+          npx eas-cli@latest build --platform android --profile preview --non-interactive --wait --json > "$RUNNER_TEMP/eas-build.json"
+          BUILD_ID="$(node -e 'const fs=require("fs"); const x=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/eas-build.json","utf8")); const b=Array.isArray(x)?x[0]:x; const id=b?.id || b?.build?.id; if(!id) { console.error(JSON.stringify(x)); process.exit(1); } process.stdout.write(id);')"
+          echo "EAS_BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       - name: Download generated APK
         run: |
           mkdir -p dist
-          npx eas-cli@latest build:download --platform android --latest --path dist/CIBA-0.6.0.apk
+          cd dist
+          npx eas-cli@latest build:download --build-id "$EAS_BUILD_ID" --non-interactive
+          APK="$(find . -maxdepth 2 -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          mv "$APK" CIBA-0.6.0.apk
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       - name: Publish APK artifact
