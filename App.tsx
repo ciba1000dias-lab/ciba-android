@@ -27,7 +27,7 @@ const KEYS = {
   history: '@ciba/historial-v1',
   downloads: '@ciba/descargas-v1'
 };
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.5.0';
 const SECTIONS: Section[] = [
   { id: 'C', name: 'CRIANZA', subtitle: 'Vínculos que acompañan', description: 'Competencias parentales, apego, lactancia, desarrollo y primeros pasos.', color: '#267A68', path: 'c/' },
   { id: 'I', name: 'INFORMÁTICA', subtitle: 'Conocimiento para navegar', description: 'Información sanitaria digital, herramientas y uso responsable de la tecnología.', color: '#B8754B', path: 'i/' },
@@ -39,9 +39,8 @@ const articleUrl = (path: string) => SITE + path.replace(/^\//, '');
 const sectionName = (id: string) => SECTIONS.find(s => s.id === id)?.name || 'CIBA';
 
 export default function App() {
-  const [screen, setScreen] = useState<'inicio' | 'biblioteca' | 'favoritos' | 'historial' | 'nayara'>('inicio');
+  const [screen, setScreen] = useState<'inicio' | 'biblioteca' | 'favoritos' | 'historial' | 'plataforma'>('inicio');
   const [query, setQuery] = useState('');
-  const [nayaraQuery, setNayaraQuery] = useState('');
   const [selected, setSelected] = useState('TODAS');
   const [menuOpen, setMenuOpen] = useState(false);
   const [reader, setReader] = useState<{ title: string; url: string; html?: string } | null>(null);
@@ -58,7 +57,6 @@ export default function App() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [lastSync, setLastSync] = useState<string | null>(null);
-  const [nayaraAsked, setNayaraAsked] = useState(false);
   const webViewRef = useRef<any>(null);
 
   const persist = async (key: string, value: unknown) => {
@@ -143,7 +141,6 @@ export default function App() {
     }).slice(0, 40);
   };
   const visibleArticles = useMemo(() => searchArticles(query, selected), [articles, query, selected]);
-  const nayaraResults = useMemo(() => searchArticles(nayaraQuery), [articles, nayaraQuery]);
   const visibleSections = useMemo(() => SECTIONS.filter(s => selected === 'TODAS' || s.id === selected), [selected]);
 
   const recordHistory = async (article: Article) => {
@@ -267,7 +264,7 @@ export default function App() {
       </View>
 
       {menuOpen && <View style={styles.menuPanel}>
-        {[['Inicio', goHome], ['Mi biblioteca', () => { setScreen('biblioteca'); setMenuOpen(false); }], ['Favoritos', () => { setScreen('favoritos'); setMenuOpen(false); }], ['Historial', () => { setScreen('historial'); setMenuOpen(false); }], ['Dudas de Nayara', () => { setScreen('nayara'); setMenuOpen(false); }]].map(([label, action]: any) =>
+        {[['Inicio', goHome], ['Mi biblioteca', () => { setScreen('biblioteca'); setMenuOpen(false); }], ['Favoritos', () => { setScreen('favoritos'); setMenuOpen(false); }], ['Historial', () => { setScreen('historial'); setMenuOpen(false); }], ['Plataforma CIBA', () => { setScreen('plataforma'); setMenuOpen(false); }]].map(([label, action]: any) =>
           <TouchableOpacity key={label} style={styles.menuItem} onPress={action}><Text style={styles.menuItemText}>{label}</Text></TouchableOpacity>
         )}
         {SECTIONS.map(section => <TouchableOpacity key={section.id} style={styles.menuItem} onPress={() => openSection(section)}><Text style={styles.menuItemText}>{section.name}</Text></TouchableOpacity>)}
@@ -339,13 +336,7 @@ export default function App() {
             </>}
           </View>
 
-          {!activeSection && <TouchableOpacity style={styles.nayara} onPress={() => setScreen('nayara')}>
-            <View style={styles.nayaraOrb}><Text style={styles.nayaraOrbText}>N</Text></View><View style={styles.nayaraCopy}>
-              <Text style={styles.nayaraTitle}>Dudas de Nayara</Text><Text style={styles.nayaraText}>Escribe una pregunta y encuentra publicaciones de CIBA relacionadas.</Text>
-              <Text style={styles.nayaraLink}>EXPLORAR DUDAS  ›</Text>
-            </View>
-          </TouchableOpacity>}
-          <TouchableOpacity style={styles.webButton} onPress={openSite}><Text style={styles.webButtonText}>ABRIR LA PLATAFORMA CIBA COMPLETA  ↗</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.webButton} onPress={() => setScreen('plataforma')}><Text style={styles.webButtonText}>EXPLORAR LA PLATAFORMA CIBA  ›</Text></TouchableOpacity>
           <View style={styles.syncLine}>
             <Text style={styles.syncText}>{lastSync ? 'Índice actualizado: ' + new Date(lastSync).toLocaleDateString('es') : 'Sincroniza el índice de publicaciones'}</Text>
             <TouchableOpacity onPress={() => syncCatalog(false)} disabled={syncing} style={styles.syncButton}>
@@ -354,6 +345,23 @@ export default function App() {
           </View>
         </>}
 
+        {screen === 'plataforma' && <View style={styles.contentScreen}>
+          <Text style={styles.kickerDark}>CIBA · CRECEMOS ACOMPAÑÁNDONOS</Text>
+          <Text style={styles.screenTitle}>Plataforma</Text>
+          <Text style={styles.muted}>Un espacio para conocer CIBA, orientarte, participar y acceder a sus herramientas y recursos.</Text>
+          {[
+            {title:'Sobre CIBA',desc:'Misión y lema, equipo y declaración editorial.',icon:'✺',path:'sobre-ciba/'},
+            {title:'Confianza y legal',desc:'Aviso médico, privacidad, datos de menores, términos de uso y cómo citar.',icon:'◈',path:'confianza-y-legal/'},
+            {title:'Configuración',desc:'Tamaño del texto, contraste, espaciado, ancho, movimiento y apariencia.',icon:'⚙',path:'configuracion/'},
+            {title:'Navegación',desc:'Buscador, índice temático, recorrido por edad, series y glosario.',icon:'⌕',path:'navegacion/'},
+            {title:'Comunidad',desc:'Pregúntale al pediatra, reportar errores, compartir y unirse al equipo.',icon:'♡',path:'comunidad/'},
+            {title:'Recursos',desc:'Descargables, multimedia, enlaces recomendados y redes sociales.',icon:'✧',path:'recursos/'}
+          ].map(item => <TouchableOpacity key={item.path} style={styles.platformCard} onPress={() => setReader({title:item.title,url:SITE+'content/c/C1/_paginas/plataforma/'+item.path})}>
+            <View style={styles.platformIcon}><Text style={styles.platformIconText}>{item.icon}</Text></View>
+            <View style={styles.platformCopy}><Text style={styles.platformTitle}>{item.title}</Text><Text style={styles.platformDescription}>{item.desc}</Text><Text style={styles.platformLink}>EXPLORAR  ›</Text></View>
+          </TouchableOpacity>)}
+          <View style={styles.platformNote}><Text style={styles.platformNoteTitle}>Una plataforma en evolución</Text><Text style={styles.platformNoteText}>Las secciones se abren dentro de CIBA. Para consultar sus herramientas interactivas y contenidos actualizados puede ser necesaria una conexión a Internet.</Text></View>
+        </View>}
         {screen === 'biblioteca' && <View style={styles.contentScreen}>
           <Text style={styles.kickerDark}>CONTENIDOS EN EL TELÉFONO</Text><Text style={styles.screenTitle}>Mi biblioteca</Text>
           <Text style={styles.muted}>Artículos guardados para consultar sin conexión.</Text>
@@ -384,21 +392,6 @@ export default function App() {
           {history.length > 0 && <TouchableOpacity style={styles.clearButton} onPress={() => Alert.alert('Borrar historial', '¿Quieres borrar las lecturas recientes de este dispositivo?', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { setHistory([]); await persist(KEYS.history, []); } }])}><Text style={styles.clearText}>BORRAR HISTORIAL</Text></TouchableOpacity>}
         </View>}
 
-        {screen === 'nayara' && <View style={styles.contentScreen}>
-          <Text style={styles.kickerDark}>PREGUNTAS COTIDIANAS · INFORMACIÓN VERIFICADA</Text>
-          <Text style={styles.screenTitle}>Dudas de Nayara</Text>
-          <Text style={styles.nayaraIntro}>¿Qué te preocupa o qué necesitas comprender? Busca entre los artículos publicados por CIBA. Esta herramienta localiza contenidos relacionados; no genera diagnósticos ni sustituye una valoración profesional.</Text>
-          <TextInput value={nayaraQuery} onChangeText={v => { setNayaraQuery(v); setNayaraAsked(false); }} placeholder="Escribe tu duda: sueño, lactancia, humo…" placeholderTextColor="#85877D" style={styles.searchInput} returnKeyType="search" onSubmitEditing={() => setNayaraAsked(true)} accessibilityLabel="Escribe tu duda para buscar en CIBA" />
-          <TouchableOpacity style={styles.askButton} onPress={() => setNayaraAsked(true)}><Text style={styles.askButtonText}>BUSCAR EN CIBA</Text></TouchableOpacity>
-          {nayaraAsked && <View style={styles.searchResults}>
-            <Text style={styles.searchResultsTitle}>Publicaciones relacionadas</Text>
-            {nayaraQuery.trim().length < 2 && <Text style={styles.searchHint}>Escribe al menos dos caracteres para buscar.</Text>}
-            {nayaraQuery.trim().length >= 2 && nayaraResults.length === 0 && <Text style={styles.searchHint}>No encontramos una publicación con esas palabras. Prueba con términos más sencillos o consulta las cuatro áreas.</Text>}
-            {nayaraResults.map(article => <ArticleCard key={article.id} article={article} compact />)}
-          </View>}
-          <View style={styles.safetyNote}><Text style={styles.safetyTitle}>Una orientación importante</Text><Text style={styles.safetyText}>Ante dificultad para respirar, convulsiones, pérdida de conciencia, coloración azulada o deterioro importante del estado general de un niño, busca atención médica urgente. No esperes una respuesta de la aplicación.</Text></View>
-        </View>}
-
         <View style={styles.footer}>
           <Text style={styles.footerBrand}>CIBA</Text><Text style={styles.footerText}>Crecemos acompañándonos.</Text>
           <Text style={styles.footerSmall}>Plataforma digital cubana de educación parental en los primeros mil días de las infancias.</Text>
@@ -408,7 +401,7 @@ export default function App() {
       </ScrollView>
       <View style={styles.bottomNav}>
         {[
-          ['inicio', '⌂', 'Inicio'], ['biblioteca', '▣', 'Biblioteca'], ['favoritos', '♡', 'Favoritos'], ['nayara', '◌', 'Nayara']
+          ['inicio', '⌂', 'Inicio'], ['plataforma', '✧', 'Plataforma'], ['biblioteca', '▣', 'Biblioteca'], ['favoritos', '♡', 'Favoritos']
         ].map(([id, glyph, label]) => <TouchableOpacity key={id} accessibilityRole="button" accessibilityLabel={label} onPress={() => { setScreen(id as any); setActiveSection(null); setActiveArea(null); setActiveSubsection(null); setMenuOpen(false); }} style={styles.navItem}>
           <Text style={[styles.navGlyph, screen === id && styles.navActive]}>{glyph}</Text><Text style={[styles.navLabel, screen === id && styles.navActive]}>{label}</Text>
         </TouchableOpacity>)}
@@ -479,19 +472,16 @@ const styles = StyleSheet.create({
   treeLink: { color: '#267A68', fontSize: 9, fontWeight: '900', letterSpacing: 0.8, marginTop: 11 },
   breadcrumb: { alignSelf: 'flex-start', paddingVertical: 9, paddingRight: 12, marginBottom: 10 },
   breadcrumbText: { color: '#B8754B', fontSize: 12, fontWeight: '800' },
-  nayara: { flexDirection: 'row', gap: 13, marginHorizontal: 18, marginTop: 23, padding: 16, borderRadius: 13, backgroundColor: '#E9DDC9', borderWidth: 1, borderColor: '#D8C6A8' },
-  nayaraOrb: { width: 45, height: 45, borderRadius: 23, backgroundColor: '#E5BC62', alignItems: 'center', justifyContent: 'center' },
-  nayaraOrbText: { color: '#493A32', fontFamily: 'Georgia', fontSize: 24 },
-  nayaraCopy: { flex: 1 },
-  nayaraTitle: { color: '#493A32', fontFamily: 'Georgia', fontSize: 19 },
-  nayaraText: { color: '#5B554B', fontSize: 11, lineHeight: 17, marginTop: 5 },
-  nayaraLink: { color: '#267A68', fontSize: 9, fontWeight: '900', marginTop: 8 },
-  nayaraIntro: { color: '#586B67', fontSize: 13, lineHeight: 21, marginTop: 10 },
-  askButton: { minHeight: 46, backgroundColor: '#267A68', borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: 11 },
-  askButtonText: { color: '#FFFFFF', fontSize: 10, fontWeight: '900', letterSpacing: 1 },
-  safetyNote: { backgroundColor: '#FCEFE5', borderRadius: 10, padding: 14, marginTop: 24 },
-  safetyTitle: { color: '#9A4F3D', fontWeight: '900', fontSize: 12 },
-  safetyText: { color: '#5B554B', fontSize: 11, lineHeight: 18, marginTop: 6 },
+  platformCard: { flexDirection: 'row', alignItems: 'center', gap: 13, padding: 15, marginTop: 11, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DCE7E3', borderRadius: 14 },
+  platformIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: '#E5EFEB', alignItems: 'center', justifyContent: 'center' },
+  platformIconText: { color: '#267A68', fontSize: 23 },
+  platformCopy: { flex: 1 },
+  platformTitle: { color: '#173B3B', fontFamily: 'Georgia', fontSize: 18 },
+  platformDescription: { color: '#586B67', fontSize: 11, lineHeight: 17, marginTop: 4 },
+  platformLink: { color: '#267A68', fontSize: 9, fontWeight: '900', letterSpacing: 0.8, marginTop: 8 },
+  platformNote: { marginTop: 20, padding: 15, borderRadius: 12, backgroundColor: '#E9DDC9' },
+  platformNoteTitle: { color: '#493A32', fontFamily: 'Georgia', fontSize: 16 },
+  platformNoteText: { color: '#5B554B', fontSize: 11, lineHeight: 17, marginTop: 6 },
   webButton: { marginHorizontal: 18, marginTop: 22, paddingVertical: 15, borderRadius: 7, backgroundColor: '#B8754B', alignItems: 'center' },
   webButtonText: { color: '#FFFFFF', fontSize: 9, fontWeight: '900', letterSpacing: 0.6 },
   syncLine: { marginHorizontal: 19, marginTop: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
